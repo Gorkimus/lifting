@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Hypertrophy &amp; Hinge Re-entry Tracker v4.7</title>
+<title>Hypertrophy &amp; Hinge Re-entry Tracker v4.8</title>
 <style>
 :root {
   --bg: #0f1216;
@@ -287,7 +287,7 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
 <body>
 <div class="container">
   <header>
-    <h1>Hypertrophy &amp; Hinge Re-entry Tracker <span class="version">v4.7</span></h1>
+    <h1>Hypertrophy &amp; Hinge Re-entry Tracker <span class="version">v4.8</span></h1>
     <div class="subtitle">Upper/Lower &middot; Antagonist Supersets &middot; Spine-Sparing &middot; Hyper Pro Edition</div>
   </header>
 
@@ -319,7 +319,7 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
     </section>
   </main>
 
-  <footer>Lifting Tracker v4.7 &middot; All data stays on this device &middot; Export backups regularly from History</footer>
+  <footer>Lifting Tracker v4.8 &middot; All data stays on this device &middot; Export backups regularly from History</footer>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -515,6 +515,171 @@ const BUILT_IN_PROGRAMS = {
       ]
     }
   }
+  },
+
+  'winter-2026': {
+    key: 'winter-2026',
+    name: 'Winter Block \u2014 4-Day Upper/Lower',
+    dailyWarmup: [
+      { name: 'McGill Curl-Up', rx: '2 \u00d7 5 (10s hold)', note: 'Crisp brace, zero lumbar movement.' },
+      { name: 'Bird-Dog', rx: '2 \u00d7 8 / side (3s hold)', note: 'Drive heel back, reach arm forward, locked neutral spine.' },
+      { name: 'Starfish Side Plank', rx: '2 \u00d7 20\u201330s / side', note: 'Top leg raised. Direct isometric for QL and lateral core.' },
+      { name: 'Thoracic Rotations', rx: '2 \u00d7 8 / side', note: 'Open the upper back before pressing or pulling.' }
+    ],
+    days: {
+      day1: {
+        label: 'Day 1: Upper A', short: 'Upper A', tag: 'Incline Press & Pull-Ups',
+        warmup: [
+          { name: 'Band Pull-Aparts', rx: '2 \u00d7 15', note: 'Retract and pack shoulder blades to set the bench foundation.' },
+          { name: 'Scapular Pull-Ups', rx: '2 \u00d7 8', note: 'Active scapular depression from a dead hang before loaded pull-ups.' }
+        ],
+        exercises: [
+          { id: 'w1-inclinebb', block: 'A', name: 'Incline Barbell Bench Press (30\u00b0)', tag: 'Upper Chest \u00b7 Standalone',
+            rx: '4 \u00d7 5\u20138 @ 2 RIR', sets: 4, rangeLo: 5, rangeHi: 8, defaultRir: 2,
+            log: { type: 'weight', step: 2.5, defaultWeight: 65 },
+            note: '<strong>Setup:</strong> 30\u00b0 incline, safety bars just below chest depth, glutes planted and shoulder blades pinned. Strict 2-second eccentric, brief touch at the upper chest \u2014 no bounce \u2014 then drive the bar up and slightly back toward the eyes.' },
+          { id: 'w1-pullup', block: 'B1', name: 'Pull-Ups (Pronated)', tag: 'Back \u00b7 SS w/ B2', superset: 'B',
+            rx: '4 \u00d7 6\u20138 @ 1\u20132 RIR', sets: 4, rangeLo: 6, rangeHi: 8, defaultRir: 2,
+            log: { type: 'bodyweight', step: 2.5, defaultWeight: 0 },
+            note: 'Overhand grip from a full hang. Log <strong>added weight only</strong> (0 = bodyweight); add vest load once all sets reach the top of the range.' },
+          { id: 'w1-ohp', block: 'B2', name: '75\u00b0 Seated DB Overhead Press', tag: 'Shoulders \u00b7 SS w/ B1', superset: 'B',
+            rx: '4 \u00d7 8\u201310 @ 1\u20132 RIR', sets: 4, rangeLo: 8, rangeHi: 10, defaultRir: 2, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 30 }, tech: ['rest-pause'],
+            note: 'Ribcage and low back locked flush to the pad. <strong>Advanced:</strong> rest-pause on Set 4 (failure \u2192 rest 15s \u2192 3\u20134 more).' },
+          { id: 'w1-ringrow', block: 'C1', name: 'Ring Row (Feet Forward)', tag: 'Upper Back \u00b7 SS w/ C2', superset: 'C',
+            rx: '3 \u00d7 10\u201312 @ 1 RIR', sets: 3, rangeLo: 10, rangeHi: 12, defaultRir: 1,
+            log: { type: 'bodyweight', step: 2.5, defaultWeight: 0 },
+            note: 'Rings at hip height, body a straight line from heels to head. Pull the sternum to the rings, 2s lowering. <strong>Progression ladder:</strong> walk the feet forward \u2192 elevate the heels \u2192 20 lb vest \u2192 1.5 reps. Log added weight only (0 = bodyweight) \u2014 the DB cap never applies.' },
+          { id: 'w1-skull', block: 'C2', name: 'Incline DB Skullcrushers (30\u00b0)', tag: 'Triceps \u00b7 SS w/ C1', superset: 'C',
+            rx: '3 \u00d7 10\u201312 @ 1 RIR', sets: 3, rangeLo: 10, rangeHi: 12, defaultRir: 1, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 20 }, tech: ['mech-drop'],
+            note: '30\u00b0 incline keeps long-head tension. <strong>Advanced:</strong> on Set 3, mechanical drop set straight into neutral-grip incline DB presses to failure.' },
+          { id: 'w1-inclinecurl', block: 'D1', name: 'Incline DB Curls (45\u00b0)', tag: 'Biceps \u00b7 SS w/ D2', superset: 'D',
+            rx: '3 \u00d7 10\u201312 @ 1 RIR', sets: 3, rangeLo: 10, rangeHi: 12, defaultRir: 1, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 20 }, tech: ['partials'],
+            note: 'Arms hang behind the torso for maximum long-head stretch. <strong>Advanced:</strong> after failure on the final set, 3\u20134 lengthened partials in the bottom half.' },
+          { id: 'w1-lateral', block: 'D2', name: 'Bench-Braced DB Lateral Raises', tag: 'Side Delts \u00b7 SS w/ D1', superset: 'D',
+            rx: '3 \u00d7 12\u201315 @ 0\u20131 RIR', sets: 3, rangeLo: 12, rangeHi: 15, defaultRir: 1, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 15 }, tech: ['triple-drop'],
+            note: 'Torso braced against an upright bench to kill lower-back arching. <strong>Advanced:</strong> triple drop set on Set 3.' },
+          { id: 'w1-abwheel', block: 'E', name: 'Ab Wheel Rollout (From Knees)', tag: 'Core \u00b7 Anti-Extension',
+            rx: '3 \u00d7 8\u201312 @ 1 RIR', sets: 3, rangeLo: 8, rangeHi: 12, defaultRir: 1,
+            log: { type: 'weight', step: 5, defaultWeight: 0 },
+            note: 'Lock posterior pelvic tilt (glutes clenched). Roll out only as far as the core stays flat \u2014 zero lumbar sag.' }
+        ]
+      },
+      day2: {
+        label: 'Day 2: Lower A', short: 'Lower A', tag: 'Belt Squat Primary',
+        warmup: [
+          { name: 'Ankle Dorsiflexion Rocks', rx: '2 \u00d7 10 / side', note: 'Frees ankle mobility so knees track over toes.' },
+          { name: 'Kneeling Hip Flexor Stretch', rx: '1 \u00d7 30s / side', note: 'Posterior pelvic tuck; opens the anterior hips.' }
+        ],
+        exercises: [
+          { id: 'w2-beltsquat', block: 'A', name: 'Belt Squat (Hyper Pro)', tag: 'Quads \u00b7 Standalone',
+            rx: '4 \u00d7 6\u201310 @ 1 RIR', sets: 4, rangeLo: 6, rangeHi: 10, defaultRir: 1,
+            log: { type: 'weight', step: 5, defaultWeight: 90 }, tech: ['one-half'],
+            note: 'Zero axial load. 3s eccentric, 1s pause in the hole. <strong>Advanced:</strong> 1.5 reps on Sets 3\u20134 (full \u2192 half \u2192 full \u2192 lockout).' },
+          { id: 'w2-legext', block: 'B', name: 'Leg Extensions (Hyper Pro)', tag: 'Quads',
+            rx: '3 \u00d7 12\u201315 @ 0\u20131 RIR', sets: 3, rangeLo: 12, rangeHi: 15, defaultRir: 1,
+            log: { type: 'weight', step: 5, defaultWeight: 40 },
+            note: 'Done right after the belt squat to pre-exhaust before Bulgarians (equipment flow). 2s peak iso, 3s lowering.' },
+          { id: 'w2-bss', block: 'C', name: 'DB Bulgarian Split Squat', tag: 'Quads \u00b7 Unilateral',
+            rx: '3 \u00d7 8\u201312 / side @ 1\u20132 RIR', sets: 3, rangeLo: 8, rangeHi: 12, defaultRir: 2, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 35 },
+            note: 'Torso tall for quad bias. DBs or vest. Loads read lower after the pre-exhaust \u2014 that is expected. <strong>Advanced:</strong> 3 bottom-half pulses after failure on Set 3.' },
+          { id: 'w2-backext', block: 'D1', name: '45\u00b0 Back Extensions (Hyper Pro)', tag: 'Glutes \u00b7 Erectors \u00b7 SS w/ D2', superset: 'D',
+            rx: '3 \u00d7 10\u201315 @ 2 RIR', sets: 3, rangeLo: 10, rangeHi: 15, defaultRir: 2,
+            log: { type: 'weight', step: 5, defaultWeight: 0 },
+            note: 'Upper thoracic rounded, toes turned out 20\u00b0. Lumbar locked in neutral isometric \u2014 all tension on the glutes.' },
+          { id: 'w2-calves', block: 'D2', name: 'Single-Leg DB Deficit Calf Raises', tag: 'Calves \u00b7 Unilateral \u00b7 SS w/ D1', superset: 'D',
+            rx: '3 \u00d7 10\u201315 / side @ 0\u20131 RIR', sets: 3, rangeLo: 10, rangeHi: 15, defaultRir: 1, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 40 },
+            note: 'One foot on the plyo box/step, other foot clear of the floor. Full 1-second dead-stop stretch at the bottom, 1s squeeze at the top; touch a wall only for balance. Same DB, roughly double the per-leg load \u2014 the rep range drops, that is expected.' },
+          { id: 'w2-crunch', block: 'E', name: 'Decline Thoracic Crunches (Hyper Pro)', tag: 'Core \u00b7 Shortened Rectus',
+            rx: '3 \u00d7 12\u201315 @ 1 RIR', sets: 3, rangeLo: 12, rangeHi: 15, defaultRir: 1,
+            log: { type: 'weight', step: 5, defaultWeight: 0 },
+            note: 'Unweighted. Sacrum and lumbar pinned; flex only through the thoracic spine, 1s peak squeeze. Zero hip-flexor pull.' }
+        ]
+      },
+      day3: {
+        label: 'Day 3: Upper B', short: 'Upper B', tag: 'Pendlay Rows & Ring Dips',
+        warmup: [
+          { name: 'Prone Y-T-W', rx: '2 \u00d7 8 / position', note: 'Dynamic scapular control to prep the upper back.' },
+          { name: 'Ring Support Hold', rx: '2 \u00d7 15\u201320s', note: 'Elbows locked, shoulders depressed. Primes dip stability.' }
+        ],
+        exercises: [
+          { id: 'w3-pendlay', block: 'A', name: 'Pendlay Row (Barbell)', tag: 'Lats & Mid-Back \u00b7 Standalone',
+            rx: '4 \u00d7 6\u201310 @ 2 RIR', sets: 4, rangeLo: 6, rangeHi: 10, defaultRir: 2,
+            log: { type: 'weight', step: 5, defaultWeight: 65 },
+            note: '<strong>Spine-sparing introduction:</strong> bar starts on the floor or on blocks at a height that keeps the back neutral. Hinge to near-parallel, brace hard, row to the lower ribs with a dead stop every rep \u2014 no heaving, no touch-and-go. Ramp conservatively; the set ends the moment the brace or neutral spine breaks.' },
+          { id: 'w3-ringdip', block: 'B1', name: 'Ring Dips', tag: 'Chest/Triceps \u00b7 SS w/ B2', superset: 'B',
+            rx: '4 \u00d7 8\u201312 @ 1\u20132 RIR', sets: 4, rangeLo: 8, rangeHi: 12, defaultRir: 2,
+            log: { type: 'bodyweight', step: 2.5, defaultWeight: 0 },
+            note: 'Turn the rings out at lockout; 3s lowering on every rep. Straps are long \u2014 control the depth and stop at 1\u20132 RIR so instability never becomes grinding reps. Log added weight only (0 = bodyweight).' },
+          { id: 'w3-hammer', block: 'B2', name: 'Standing DB Hammer Curls', tag: 'Brachialis \u00b7 SS w/ B1', superset: 'B',
+            rx: '4 \u00d7 10\u201312 @ 1 RIR', sets: 4, rangeLo: 10, rangeHi: 12, defaultRir: 1, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 25 }, tech: ['rest-pause'],
+            note: 'Palms-in neutral grip \u2014 brachialis and elbow resilience. <strong>Advanced:</strong> rest-pause on Set 4.' },
+          { id: 'w3-facepull', block: 'C1', name: 'Band Face Pulls', tag: 'Rear Delts & Cuff \u00b7 SS w/ C2', superset: 'C',
+            rx: '3 \u00d7 15\u201320', sets: 3, rangeLo: 15, rangeHi: 20, defaultRir: null,
+            log: { type: 'done', step: 5, defaultWeight: 0 },
+            note: 'Anchor the band at upper-chest height. Pull to the forehead, elbows high, knuckles rotating back \u2014 1s squeeze. Step further away for more tension as it gets easy. Just log it done (reps optional).' },
+          { id: 'w3-yraise', block: 'C2', name: '30\u00b0 Incline Y-Raises', tag: 'Side Delts & Lower Traps \u00b7 SS w/ C1', superset: 'C',
+            rx: '3 \u00d7 12\u201315 @ 0\u20131 RIR', sets: 3, rangeLo: 12, rangeHi: 15, defaultRir: 1, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 5 },
+            note: 'Chest-down on the 30\u00b0 bench, raise in a Y with thumbs up.' },
+          { id: 'w3-kneetucks', block: 'D', name: 'Hanging Knee Tucks', tag: 'Core \u00b7 Decompression',
+            rx: '3 \u00d7 10\u201312 @ 1 RIR', sets: 3, rangeLo: 10, rangeHi: 12, defaultRir: 1,
+            log: { type: 'weight', step: 5, defaultWeight: 0 },
+            note: 'Active shoulder hang. Curl the belt buckle to the sternum (posterior pelvic tilt), 1s hold at top, lower without swinging.' }
+        ]
+      },
+      day4: {
+        label: 'Day 4: Lower B', short: 'Lower B', tag: 'Posterior Chain & Hinge',
+        warmup: [
+          { name: '90/90 Hip Switches', rx: '2 \u00d7 8 / side', note: 'Hip internal/external rotation for smooth hinging.' },
+          { name: 'Single-Leg Glute Bridge', rx: '2 \u00d7 8 / side (2s hold)', note: 'Wakes up glute max before the RDLs.' }
+        ],
+        exercises: [
+          { id: 'w4-rdl', block: 'A', name: 'Barbell B-Stance RDL (Kickstand)', tag: 'Hams/Glutes \u00b7 Standalone',
+            rx: '4 \u00d7 8\u201310 / side @ 2 RIR', sets: 4, rangeLo: 8, rangeHi: 10, defaultRir: 2,
+            log: { type: 'weight', step: 5, defaultWeight: 95 },
+            note: '<strong>Same kickstand pattern, barbell load:</strong> 80/20 stance, bar held in both hands. Hips drive straight back with a long neutral spine \u2014 3s eccentric, 1s pause at the deep hamstring stretch. Set the bar on blocks/safeties below knee height instead of rounding it out at the bottom. Micro-load +5 from here; the 45 lb DB cap is gone.' },
+          { id: 'w4-nordic', block: 'B', name: 'Nordic Curls (Hyper Pro)', tag: 'Hamstrings \u00b7 Eccentric',
+            rx: '3 \u00d7 4\u20136 (3s eccentric)', sets: 3, rangeLo: 4, rangeHi: 6, defaultRir: 2,
+            log: { type: 'weight', step: 5, defaultWeight: 0 },
+            note: 'Start on the <strong>incline regression</strong>: hips locked in extension, lower under control over ~3s, curl back up (hands may assist the last bit). Progress by adding reps, then flattening the incline; decline/band-assisted come later. No intensity techniques on these yet \u2014 and expect real soreness the first weeks. Log weight 0 (bodyweight).' },
+          { id: 'w4-hamcurl', block: 'C', name: 'Incline Hamstring Curls (Hyper Pro)', tag: 'Hamstrings \u00b7 Long-Length',
+            rx: '4 \u00d7 10\u201312 @ 1 RIR', sets: 4, rangeLo: 10, rangeHi: 12, defaultRir: 1,
+            log: { type: 'weight', step: 5, defaultWeight: 30 }, tech: ['myo-reps'],
+            note: '<strong>Setup:</strong> bench tilted head-end up, hips just behind the ankle roller, legs down the slope \u2014 you should feel a gentle hamstring stretch at full extension. That length is the point. <strong>Advanced:</strong> myo-reps on Set 4.' },
+          { id: 'w4-hipthrust', block: 'D', name: 'Barbell Hip Thrust', tag: 'Glute Max',
+            rx: '3 \u00d7 8\u201312 @ 1\u20132 RIR', sets: 3, rangeLo: 8, rangeHi: 12, defaultRir: 2,
+            log: { type: 'weight', step: 5, defaultWeight: 135 },
+            note: 'Bar loaded across the hips. Drive through midfoot/heels; 2s peak posterior-tilt lockout without lumbar hyperextension.' },
+          { id: 'w4-revhyper', block: 'E', name: 'Reverse Hypers (Hyper Pro)', tag: 'Recovery \u00b7 Decompression',
+            rx: '3 \u00d7 12\u201315 (bodyweight)', sets: 3, rangeLo: 12, rangeHi: 15, defaultRir: null,
+            log: { type: 'done', step: 5, defaultWeight: 0 },
+            note: 'Bodyweight by design \u2014 decompression and erector recovery after hinging and thrusting, not a loading exercise. Just log it done.' },
+          { id: 'w4-renegade', block: 'F', name: 'Renegade Rows', tag: 'Core \u00b7 Anti-Rotation Finisher',
+            rx: '3 \u00d7 8\u201310 / side @ 1\u20132 RIR', sets: 3, rangeLo: 8, rangeHi: 10, defaultRir: 2, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 30 },
+            note: 'Hex DBs planted shoulder-width, feet set wide. Row one DB to the hip while everything else stays a rigid plank \u2014 zero hip or shoulder rotation, 2s lower. Alternate sides each rep. This replaces the outdoor carries: the anti-rotation brace <strong>is</strong> the rep.' }
+        ]
+      },
+      mobility: {
+        label: 'Off-Day: Mobility', short: 'Mobility', tag: 'Hip IR & Low Back Relief', mobility: true,
+        callout: '<strong>Hip IR Protocol:</strong> If you cannot lift your ankle during RAILs, lean the torso slightly forward to open space. Maximal intent to lift stimulates new active range.',
+        items: [
+          { name: '1. Prone Hip IR Windshield Wipers', tag: 'Capsule Mobilization', rx: '2 \u00d7 10\u201312 (3s pause at bottom)', note: 'On your stomach, knees at 90\u00b0 wider than hips; let feet fall outward. Pelvis pinned flat \u2014 no lumbar twist.' },
+          { name: '2. 90/90 Hip IR PAILs / RAILs', tag: 'End-Range Isometrics', rx: '2 rounds / side (60s stretch + 10s PAILs + 10s RAILs)', note: 'Trail leg focus. PAILs: drive the rear shin down into the floor 10s. RAILs: hover/pull the rear ankle up off the floor 10s.' },
+          { name: '3. Seated Block Squeeze & Outward Ankle Hover', tag: 'Active IR Strength', rx: '2 \u00d7 8\u201310 / side (3s hold at peak)', note: 'Sit tall, foam block squeezed between the knees; swing one ankle outward without hiking the pelvis.' },
+          { name: '4. Posterior-Tilted Half-Kneeling Hip Flexor Stretch', tag: 'Anterior Chain Length', rx: '2 \u00d7 45\u201360s / side', note: 'Squeeze the rear glute hard, tuck the pelvis; shift forward only 1\u20132 inches. Low back stays flat.' },
+          { name: '5. Side-Lying Active IR Leg Lifts', tag: 'Lateral Pelvic Stability', rx: '2 \u00d7 12 / side (2s hold at top)', note: 'Top leg rotated in, toes toward the floor; lift up and slightly back \u2014 glute med in internal rotation.' },
+          { name: '6. Bird-Dog Dynamic Bracing', tag: '360 Core / Erectors', rx: '2 \u00d7 6 / side (3s hold at peak)', note: 'Heel driven straight back, arm reaching forward; neutral spine, zero lumbar hyperextension.' }
+        ]
+      }
+    }
   }
 };
 
@@ -1798,7 +1963,7 @@ function renderSettings() {
     `<div style="margin-top:12px">${programListHtml()}</div></div>` +
 
     `<div class="section"><div class="section-title">About</div>` +
-    `<p class="hint" style="margin-top:0">v4.7 \u2014 multi-program support: pick the active program from the dropdown on the Program tab; import more via Settings. Each program keeps its own history, PRs, suggestions, and stall tracking \u2014 switching never deletes logs. Everything from earlier versions stands: deload weeks, progress sparklines, PR and stall detection, one-tap progression, session recap, program-as-text export, backup reminders. Program edits live in the BUILT_IN_PROGRAMS registry at the top of index.html; logs reference exercises by stable id so reorders never break history.</p></div>`;
+    `<p class="hint" style="margin-top:0">v4.8 \u2014 Winter Block joins the dropdown as the second built-in program: incline barbell bench and cautious Pendlay rows take the primary slots, ring rows and band face pulls replace DB-capped accessories, barbell B-stance RDLs and single-leg calf raises break the 45 lb DB cap, and renegade rows replace the outdoor suitcase carries. v4.7 \u2014 multi-program support: each program keeps its own history, PRs, suggestions, and stall tracking; switching never deletes logs. Everything earlier stands: deload weeks, progress sparklines, PR and stall detection, one-tap progression, session recap, program-as-text export, backup reminders. Program edits live in the BUILT_IN_PROGRAMS registry at the top of index.html; logs reference exercises by stable id so reorders never break history.</p></div>`;
 
   $('#saveSettings').addEventListener('click', () => {
     save(DB.settings, Object.assign(load(DB.settings, {}), {

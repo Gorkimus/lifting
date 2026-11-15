@@ -1,4 +1,4 @@
-# Hypertrophy & Hinge Re-entry Tracker v4.7
+# Hypertrophy & Hinge Re-entry Tracker v4.8
 
 A single-file, build-free workout tracker. Upper/Lower split with antagonist
 supersets, designed around spine-sparing (no standing axial loading) on a home

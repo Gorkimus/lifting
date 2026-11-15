@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Hypertrophy &amp; Hinge Re-entry Tracker v4.6</title>
+<title>Hypertrophy &amp; Hinge Re-entry Tracker v4.7</title>
 <style>
 :root {
   --bg: #0f1216;
@@ -287,7 +287,7 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
 <body>
 <div class="container">
   <header>
-    <h1>Hypertrophy &amp; Hinge Re-entry Tracker <span class="version">v4.6</span></h1>
+    <h1>Hypertrophy &amp; Hinge Re-entry Tracker <span class="version">v4.7</span></h1>
     <div class="subtitle">Upper/Lower &middot; Antagonist Supersets &middot; Spine-Sparing &middot; Hyper Pro Edition</div>
   </header>
 
@@ -301,6 +301,7 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
   <main>
     <section id="panel-program" class="panel active" role="tabpanel">
       <div class="protocol" id="protocolBox"></div>
+      <div class="filters" id="programPick"></div>
       <nav class="daytabs" id="dayTabs" aria-label="Program days"></nav>
       <div id="programBody"></div>
     </section>
@@ -318,7 +319,7 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
     </section>
   </main>
 
-  <footer>Lifting Tracker v4.6 &middot; All data stays on this device &middot; Export backups regularly from History</footer>
+  <footer>Lifting Tracker v4.7 &middot; All data stays on this device &middot; Export backups regularly from History</footer>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -326,9 +327,12 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
 'use strict';
 
 /* =====================================================================
-   PROGRAM DATA — single source of truth.
-   Edit this block to change the program; logs reference exercises by
-   stable id, so renames/reorders never orphan history.
+   PROGRAM REGISTRY — single source of truth.
+   BUILT_IN_PROGRAMS holds every program shipped with the app. The
+   active one is picked from the Program tab dropdown (kept in Settings)
+   or by importing a program JSON in Settings. Logs reference exercises
+   by stable id, so renames/reorders never orphan history, and each
+   program keeps its own history, PRs, and progression stats.
    log.type: 'weight'    -> weight x reps          (defaultWeight optional)
              'bodyweight'-> added weight (0 = bodyweight) x reps
              'distance'  -> weight x meters (carries)
@@ -345,8 +349,13 @@ const TECHNIQUE_LABELS = {
   'tempo': '3s Eccentric'
 };
 
-const PROGRAM = {
-  dailyWarmup: [
+const DEFAULT_PROGRAM_KEY = 'hypertrophy-v4';
+
+const BUILT_IN_PROGRAMS = {
+  'hypertrophy-v4': {
+    key: 'hypertrophy-v4',
+    name: 'Hypertrophy \u2014 4-Day Upper/Lower',
+    dailyWarmup: [
     { name: 'McGill Curl-Up', rx: '2 \u00d7 5 (10s hold)', note: 'Crisp brace, zero lumbar movement.' },
     { name: 'Bird-Dog', rx: '2 \u00d7 8 / side (3s hold)', note: 'Drive heel back, reach arm forward, locked neutral spine.' },
     { name: 'Starfish Side Plank', rx: '2 \u00d7 20\u201330s / side', note: 'Top leg raised. Direct isometric for QL and lateral core.' },
@@ -506,17 +515,52 @@ const PROGRAM = {
       ]
     }
   }
+  }
 };
 
-const DAY_ORDER = ['day1', 'day2', 'day3', 'day4'];
-const NEXT_DAY = { day1: 'day2', day2: 'day3', day3: 'day4', day4: 'day1' };
+/* Active program + derived indexes; rebuilt by activateProgram(). */
+let PROGRAM = null;
+let DAY_ORDER = [];
+let NEXT_DAY = {};
+let EX = {};
 
-const EX = {};
-DAY_ORDER.forEach(k => PROGRAM.days[k].exercises.forEach(e => { e.dayKey = k; EX[e.id] = e; }));
+function allPrograms() {
+  return Object.assign({}, BUILT_IN_PROGRAMS, load(DB.programs, {}));
+}
+
+function activeProgramKey() {
+  const key = load(DB.settings, {}).activeProgram;
+  return allPrograms()[key] ? key : DEFAULT_PROGRAM_KEY;
+}
+
+function activateProgram(key) {
+  PROGRAM = allPrograms()[key] || BUILT_IN_PROGRAMS[DEFAULT_PROGRAM_KEY];
+  DAY_ORDER = Object.keys(PROGRAM.days).filter(k => !PROGRAM.days[k].mobility);
+  NEXT_DAY = {};
+  DAY_ORDER.forEach((k, i) => { NEXT_DAY[k] = DAY_ORDER[(i + 1) % DAY_ORDER.length]; });
+  EX = {};
+  DAY_ORDER.forEach(k => (PROGRAM.days[k].exercises || []).forEach(e => { e.dayKey = k; EX[e.id] = e; }));
+}
+
+function resetProgramUiState() {
+  Object.assign(state, { progDay: DAY_ORDER[0], openEx: null, sessOverride: '', histEx: '', histDay: '', editingSetId: null, histEditId: null, recapId: null, deloadStart: false });
+  Object.keys(draft).forEach(k => delete draft[k]);
+  Object.keys(draftStatus).forEach(k => delete draftStatus[k]);
+}
+
+function switchProgram(key) {
+  if (activeSession()) { toast('Finish or discard the session before switching programs', true); renderProgram(); return; }
+  if (!allPrograms()[key]) { renderProgram(); return; }
+  save(DB.settings, Object.assign(load(DB.settings, {}), { activeProgram: key }));
+  activateProgram(key);
+  resetProgramUiState();
+  renderProgram(); renderSession(); renderHistory(); renderSettings();
+  toast('Switched to ' + PROGRAM.name);
+}
 
 /* ================= storage ================= */
 
-const DB = { sessions: 'hlv4_sessions', sets: 'hlv4_sets', active: 'hlv4_active', settings: 'hlv4_settings' };
+const DB = { sessions: 'hlv4_sessions', sets: 'hlv4_sets', active: 'hlv4_active', settings: 'hlv4_settings', programs: 'hlv4_programs' };
 
 function load(key, fb) {
   try { const v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? fb : v; }
@@ -593,7 +637,15 @@ function renderProtocol() {
 }
 
 function renderProgram() {
-  const keys = ['day1', 'day2', 'day3', 'day4', 'mobility'];
+  if (!PROGRAM.days[state.progDay]) state.progDay = DAY_ORDER[0];
+  const programs = allPrograms();
+  $('#programPick').innerHTML =
+    `<select class="ctl" id="progSel" aria-label="Active program">` +
+    Object.keys(programs).map(k => `<option value="${k}" ${k === activeProgramKey() ? 'selected' : ''}>${escapeHtml(programs[k].name)}</option>`).join('') +
+    `</select>`;
+  $('#progSel').addEventListener('change', e => switchProgram(e.target.value));
+
+  const keys = [...DAY_ORDER, ...(PROGRAM.days.mobility ? ['mobility'] : [])];
   $('#dayTabs').innerHTML = keys.map(k =>
     `<button data-day="${k}" class="${state.progDay === k ? 'on' : ''}">${escapeHtml(PROGRAM.days[k].label.split(':')[0])}: ${escapeHtml(PROGRAM.days[k].short)}</button>`
   ).join('');
@@ -617,14 +669,14 @@ function renderProgram() {
 
   const dailyCard =
     `<div class="section"><div class="section-title">Daily Warm-Up (every session)</div>` +
-    PROGRAM.dailyWarmup.map(w =>
+    (PROGRAM.dailyWarmup || []).map(w =>
       `<div class="exercise"><div class="exercise-head"><span class="exercise-name">${escapeHtml(w.name)}</span></div>` +
       `<div class="exercise-sets">${escapeHtml(w.rx)}</div><div class="exercise-notes">${escapeHtml(w.note)}</div></div>`
     ).join('') + '</div>';
 
   const specificCard =
     `<div class="section"><div class="section-title">Specific Warm-Up</div>` +
-    d.warmup.map(w =>
+    (d.warmup || []).map(w =>
       `<div class="exercise"><div class="exercise-head"><span class="exercise-name">${escapeHtml(w.name)}</span></div>` +
       `<div class="exercise-sets">${escapeHtml(w.rx)}</div><div class="exercise-notes">${escapeHtml(w.note)}</div></div>`
     ).join('') + '</div>';
@@ -652,15 +704,27 @@ function deloadSessIds() {
   return new Set(allSessions().filter(s => s.deload).map(s => s.id));
 }
 
+/* Sessions predating multi-program support belong to the default program. */
+function sessProgram(s) { return s.program || DEFAULT_PROGRAM_KEY; }
+
+function programSessions() {
+  const key = activeProgramKey();
+  return allSessions().filter(s => sessProgram(s) === key);
+}
+
+function programSessionIds() {
+  return new Set(programSessions().map(s => s.id));
+}
+
 function nextDayKey() {
-  const done = allSessions().filter(s => s.dayKey);
-  if (!done.length) return 'day1';
+  const done = programSessions().filter(s => s.dayKey);
+  if (!done.length) return DAY_ORDER[0];
   const last = [...done].sort((a, b) => b.startedAt - a.startedAt)[0];
-  return NEXT_DAY[last.dayKey] || 'day1';
+  return NEXT_DAY[last.dayKey] || DAY_ORDER[0];
 }
 
 function deloadReminder() {
-  const sessions = allSessions();
+  const sessions = programSessions();
   if (sessions.length < 8) return null;
   const weeksCfg = Number(load(DB.settings, {}).deloadWeeks);
   const cfg = (isNaN(weeksCfg) || weeksCfg < 0) ? 6 : weeksCfg;
@@ -691,7 +755,8 @@ function sessionSets(exId) {
 
 function lastPerf(exId) {
   const dload = deloadSessIds();
-  const sets = allSets().filter(s => s.exerciseId === exId && !dload.has(s.sessionId));
+  const pIds = programSessionIds();
+  const sets = allSets().filter(s => s.exerciseId === exId && pIds.has(s.sessionId) && !dload.has(s.sessionId));
   if (!sets.length) return null;
   const bySess = {};
   sets.forEach(s => { (bySess[s.sessionId] = bySess[s.sessionId] || []).push(s); });
@@ -740,7 +805,8 @@ function progressData(exId) {
   if (!ex) return [];
   const bySess = {};
   const dload = deloadSessIds();
-  allSets().filter(s => s.exerciseId === exId && !dload.has(s.sessionId)).forEach(s => { (bySess[s.sessionId] = bySess[s.sessionId] || []).push(s); });
+  const ids = programSessionIds();
+  allSets().filter(s => s.exerciseId === exId && ids.has(s.sessionId) && !dload.has(s.sessionId)).forEach(s => { (bySess[s.sessionId] = bySess[s.sessionId] || []).push(s); });
   const sessMap = {};
   allSessions().forEach(se => { sessMap[se.id] = se; });
   return Object.keys(bySess).map(sid => {
@@ -757,8 +823,9 @@ function progressData(exId) {
 function bestScoreBefore(exId, ts) {
   const ex = EX[exId];
   const dload = deloadSessIds();
+  const ids = programSessionIds();
   let best = null;
-  allSets().filter(s => s.exerciseId === exId && !dload.has(s.sessionId) && s.ts < ts).forEach(s => {
+  allSets().filter(s => s.exerciseId === exId && ids.has(s.sessionId) && !dload.has(s.sessionId) && s.ts < ts).forEach(s => {
     const sc = scoreOfSet(ex, s);
     if (sc != null && (best == null || sc > best)) best = sc;
   });
@@ -1082,7 +1149,7 @@ function steppersHtml(exId, short, label, field, value, step) {
 }
 
 function startSession(dayKey, deload) {
-  const s = { id: 'sess-' + Date.now(), dayKey, startedAt: Date.now(), endedAt: null };
+  const s = { id: 'sess-' + Date.now(), dayKey, startedAt: Date.now(), endedAt: null, program: activeProgramKey() };
   if (deload) s.deload = true;
   const sessions = allSessions(); sessions.push(s);
   if (!save(DB.sessions, sessions)) return;
@@ -1105,7 +1172,7 @@ function toggleSessionDeload() {
 }
 
 function renderRecap(body, se) {
-  const d = PROGRAM.days[se.dayKey];
+  const d = PROGRAM.days[se.dayKey] || { label: se.dayKey, short: se.dayKey };
   const ssets = allSets().filter(s => s.sessionId === se.id);
   const prs = ssets.filter(s => s.pr);
   const exIds = [...new Set(ssets.map(s => s.exerciseId))];
@@ -1359,7 +1426,10 @@ function backupBannerHtml() {
 
 function renderHistory() {
   const body = $('#historyBody');
-  const sessions = [...allSessions()].sort((a, b) => b.startedAt - a.startedAt);
+  const sessions = [...programSessions()].sort((a, b) => b.startedAt - a.startedAt);
+  const sessById = {};
+  sessions.forEach(se => { sessById[se.id] = se; });
+  const progIds = new Set(Object.keys(sessById));
   const sets = allSets();
   const act = activeSession();
   const dloadIds = deloadSessIds();
@@ -1385,9 +1455,9 @@ function renderHistory() {
   if (state.histEx) {
     const exObj = EX[state.histEx];
     const block = progressBlockHtml(exObj, progressData(state.histEx));
-    const fsets = sets.filter(s => s.exerciseId === state.histEx)
+    const fsets = sets.filter(s => s.exerciseId === state.histEx && progIds.has(s.sessionId))
       .sort((a, b) => b.ts - a.ts)
-      .filter(s => !state.histDay || (allSessions().find(x => x.id === s.sessionId) || {}).dayKey === state.histDay);
+      .filter(s => !state.histDay || (sessById[s.sessionId] || {}).dayKey === state.histDay);
     listHtml = block + (fsets.length
       ? fsets.map(s => setLineHtml(s, EX[s.exerciseId], true, dloadIds.has(s.sessionId))).join('')
       : '<p class="empty">No sets logged for this exercise yet.</p>');
@@ -1519,7 +1589,8 @@ function exportData() {
   const data = {
     app: 'hypertrophy-hinge-tracker', schema: 1,
     exportedAt: new Date().toISOString(),
-    sessions: allSessions(), sets: allSets()
+    sessions: allSessions().map(s => s.program ? s : Object.assign({}, s, { program: DEFAULT_PROGRAM_KEY })),
+    sets: allSets()
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -1563,17 +1634,18 @@ function programText() {
   const ver = document.querySelector('h1 .version') ? document.querySelector('h1 .version').textContent : '';
   const lines = [];
   lines.push('PROGRAM EXPORT - Hypertrophy & Hinge Re-entry Tracker ' + ver);
+  lines.push('Program: ' + PROGRAM.name);
   lines.push('Split: Upper/Lower, rotation D1 > D2 > off > D3 > D4 > off');
   lines.push('Constraints: spine-sparing (low-back injury history) - no standing axial loading, no loaded lumbar flexion/rotation');
   lines.push('Equipment: Freak Athlete Hyper Pro, adjustable DBs 5-45 lb, Olympic barbell + plates, rings, 20 lb weighted vest, bands');
   lines.push('');
   lines.push('DAILY WARM-UP');
-  PROGRAM.dailyWarmup.forEach(w => lines.push('- ' + w.name + ' - ' + w.rx));
+  (PROGRAM.dailyWarmup || []).forEach(w => lines.push('- ' + w.name + ' - ' + w.rx));
   DAY_ORDER.forEach(k => {
     const d = PROGRAM.days[k];
     lines.push('');
     lines.push(d.label.toUpperCase() + ' (' + d.tag + ')');
-    lines.push('Warm-up: ' + d.warmup.map(w => w.name + ' ' + w.rx).join('; '));
+    lines.push('Warm-up: ' + (d.warmup || []).map(w => w.name + ' ' + w.rx).join('; '));
     d.exercises.forEach(e => {
       const partners = e.superset ? d.exercises.filter(x => x.superset === e.superset && x.id !== e.id).map(x => x.block) : [];
       const ss = partners.length ? ' [superset with ' + partners.join(', ') + ']' : '';
@@ -1584,14 +1656,111 @@ function programText() {
     });
   });
   const m = PROGRAM.days.mobility;
-  lines.push('');
-  lines.push(m.label.toUpperCase() + ' (' + m.tag + ')');
-  m.items.forEach(it => {
-    lines.push('- ' + it.name + ' - ' + it.rx);
-    const note = stripTags(it.note);
-    if (note) lines.push('  ' + note);
-  });
+  if (m) {
+    lines.push('');
+    lines.push(m.label.toUpperCase() + ' (' + m.tag + ')');
+    m.items.forEach(it => {
+      lines.push('- ' + it.name + ' - ' + it.rx);
+      const note = stripTags(it.note);
+      if (note) lines.push('  ' + note);
+    });
+  }
   return lines.join('\n');
+}
+
+function slugify(str) {
+  return String(str).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'program';
+}
+
+function validateProgram(p) {
+  if (!p || typeof p !== 'object') throw new Error('not a JSON object');
+  if (!p.name || typeof p.name !== 'string') throw new Error('missing "name"');
+  if (!p.days || typeof p.days !== 'object') throw new Error('missing "days"');
+  const ids = new Set();
+  let training = 0;
+  Object.keys(p.days).forEach(k => {
+    const d = p.days[k];
+    if (!d || typeof d !== 'object') throw new Error('day "' + k + '" is not an object');
+    if (d.mobility) return;
+    training++;
+    if (!d.label) throw new Error('day "' + k + '" missing label');
+    if (!Array.isArray(d.exercises) || !d.exercises.length) throw new Error('day "' + k + '" has no exercises');
+    d.exercises.forEach(e => {
+      if (!e.id || !e.name) throw new Error('exercise missing id/name in day "' + k + '"');
+      if (ids.has(e.id)) throw new Error('duplicate exercise id "' + e.id + '"');
+      ids.add(e.id);
+      if (!e.log || !['weight', 'bodyweight', 'distance', 'done'].includes(e.log.type)) throw new Error('exercise "' + e.id + '" needs log.type of weight/bodyweight/distance/done');
+    });
+  });
+  if (!training) throw new Error('no training days (a mobility-only day is not enough)');
+}
+
+function exportProgram() {
+  const clean = JSON.parse(JSON.stringify(PROGRAM));
+  Object.keys(clean.days).forEach(k => (clean.days[k].exercises || []).forEach(e => { delete e.dayKey; }));
+  const data = { app: 'hypertrophy-hinge-tracker', kind: 'program', schema: 1, exportedAt: new Date().toISOString(), program: clean };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'program-' + slugify(PROGRAM.name) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('Program JSON downloaded');
+}
+
+function importProgramFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      let data = JSON.parse(reader.result);
+      if (data && data.kind === 'program' && data.program) data = data.program;
+      validateProgram(data);
+      delete data.key;
+      Object.keys(data.days).forEach(k => (data.days[k].exercises || []).forEach(e => { delete e.dayKey; }));
+      const stored = load(DB.programs, {});
+      let key = slugify(data.name), base = key, n = 2;
+      while (BUILT_IN_PROGRAMS[key] || stored[key]) key = base + '-' + n++;
+      data.key = key;
+      stored[key] = data;
+      if (save(DB.programs, stored)) {
+        renderProgram(); renderSettings();
+        toast('Program "' + data.name + '" imported \u2014 pick it on the Program tab');
+      }
+    } catch (e) {
+      toast('Program import failed: ' + e.message, true);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function deleteProgram(key) {
+  const stored = load(DB.programs, {});
+  if (!stored[key]) return;
+  if (!confirm('Delete program "' + stored[key].name + '"? Its logged sessions are kept \u2014 they reappear if you re-import a program under the same key.')) return;
+  delete stored[key];
+  save(DB.programs, stored);
+  if ((load(DB.settings, {}).activeProgram || DEFAULT_PROGRAM_KEY) === key) {
+    save(DB.settings, Object.assign(load(DB.settings, {}), { activeProgram: DEFAULT_PROGRAM_KEY }));
+    activateProgram(DEFAULT_PROGRAM_KEY);
+    resetProgramUiState();
+    renderSession(); renderHistory();
+  }
+  renderProgram(); renderSettings();
+  toast('Program deleted');
+}
+
+function programListHtml() {
+  const stored = load(DB.programs, {});
+  const programs = allPrograms();
+  const act = activeProgramKey();
+  return Object.keys(programs).map(k => {
+    const p = programs[k];
+    const badge = k === act ? '<span class="st-ok">\u00b7 active</span>' : '<span style="color:var(--mut);font-size:12px">' + (stored[k] ? '(imported)' : '(built-in)') + '</span>';
+    const del = stored[k] ? `<button class="mini danger" data-delprog="${k}">delete</button>` : '';
+    return `<div class="setrow"><span>${escapeHtml(p.name)} ${badge}</span><span>${del}</span></div>`;
+  }).join('');
 }
 
 function renderSettings() {
@@ -1620,8 +1789,16 @@ function renderSettings() {
     `<input type="file" id="importFile" accept=".json,application/json" style="display:none">` +
     `<p class="hint">Backups contain sessions and sets \u2014 not your API key. Export before switching phones or clearing browser data.</p></div>` +
 
+    `<div class="section"><div class="section-title">Programs</div>` +
+    `<p class="hint" style="margin-top:0">Switch from the dropdown on the Program tab. Export the active program as JSON to share or back it up; import a program file to add it to the switcher (imports live on this device, separately from data backups).</p>` +
+    `<div class="row-btns">` +
+    `<button class="btn" id="exportProgBtn">Export program JSON</button>` +
+    `<button class="btn" id="importProgBtn">Import program</button></div>` +
+    `<input type="file" id="importProgFile" accept=".json,application/json" style="display:none">` +
+    `<div style="margin-top:12px">${programListHtml()}</div></div>` +
+
     `<div class="section"><div class="section-title">About</div>` +
-    `<p class="hint" style="margin-top:0">v4.6 \u2014 deload weeks: mark any session as a deload (chip on the Session start panel, or the button while a session is running) and its sets stay visible in history but are excluded from PR detection, weight prefill, suggestions, sparklines, and stall tracking. A reminder banner suggests a deload after N weeks since your last one (Settings, default 6; 0 = weeks reminder off) or early when 3+ lifts are stalled. Everything from earlier versions stands: progress sparklines, PR detection, stall detection, one-tap progression, session recap, program-as-text export, backup reminders. Program edits live in the PROGRAM block at the top of index.html; logs reference exercises by stable id so reorders never break history.</p></div>`;
+    `<p class="hint" style="margin-top:0">v4.7 \u2014 multi-program support: pick the active program from the dropdown on the Program tab; import more via Settings. Each program keeps its own history, PRs, suggestions, and stall tracking \u2014 switching never deletes logs. Everything from earlier versions stands: deload weeks, progress sparklines, PR and stall detection, one-tap progression, session recap, program-as-text export, backup reminders. Program edits live in the BUILT_IN_PROGRAMS registry at the top of index.html; logs reference exercises by stable id so reorders never break history.</p></div>`;
 
   $('#saveSettings').addEventListener('click', () => {
     save(DB.settings, Object.assign(load(DB.settings, {}), {
@@ -1664,6 +1841,10 @@ function renderSettings() {
   $('#exportBtn2').addEventListener('click', exportData);
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', e => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ''; });
+  $('#exportProgBtn').addEventListener('click', exportProgram);
+  $('#importProgBtn').addEventListener('click', () => $('#importProgFile').click());
+  $('#importProgFile').addEventListener('change', e => { if (e.target.files[0]) importProgramFile(e.target.files[0]); e.target.value = ''; });
+  $$('[data-delprog]').forEach(b => b.addEventListener('click', () => deleteProgram(b.dataset.delprog)));
   $('#wipeBtn').addEventListener('click', () => {
     if (!confirm('Erase ALL sessions and sets? This cannot be undone.')) return;
     if (!confirm('Really erase everything? Consider exporting a backup first.')) return;
@@ -1676,6 +1857,7 @@ function renderSettings() {
 /* ================= init ================= */
 
 $$('nav.tabs button').forEach(b => b.addEventListener('click', () => showPanel(b.dataset.target)));
+activateProgram(activeProgramKey());
 renderProtocol();
 renderProgram();
 renderSession();

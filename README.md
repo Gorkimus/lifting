@@ -1,4 +1,4 @@
-# Hypertrophy & Hinge Re-entry Tracker v4.2
+# Hypertrophy & Hinge Re-entry Tracker v4.7
 
 A single-file, build-free workout tracker. Upper/Lower split with antagonist
 supersets, designed around spine-sparing (no standing axial loading) on a home
@@ -43,12 +43,25 @@ bands, and a weight vest.
 - **History tab** → everything grouped by session, filterable, JSON
   export/import for backups. Export regularly.
 
+## Multiple programs
+
+A dropdown at the top of the **Program tab** switches the active program. Each
+program keeps its own session history, PRs, suggestions, and stall tracking —
+switching never deletes logs, it just scopes what you see. Switching is blocked
+while a session is running.
+
+- **Settings → Programs** exports the active program as a standalone JSON file
+  (share it, keep it as a backup, or use it as a template for a new block) and
+  imports program files into the switcher. Imported programs live on the device
+  (not in the repo) and can be deleted from the same list.
+
 ## Editing the program
 
 Everything (days, exercises, prescriptions, notes, logging types) lives in the
-`PROGRAM` block at the top of `index.html`. Logs reference exercises by stable
-`id`, so renaming or reordering never orphans history. You can edit this file
-on your phone in GitHub's web editor — the change is live after refresh.
+`BUILT_IN_PROGRAMS` registry at the top of `index.html` — add another entry to
+ship a new program with the app. Logs reference exercises by stable `id`, so
+renaming or reordering never orphans history. You can edit this file on your
+phone in GitHub's web editor — the change is live after refresh.
 
 ## Publishing (GitHub Pages)
 

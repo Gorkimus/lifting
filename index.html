@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Hypertrophy &amp; Hinge Re-entry Tracker v4.8</title>
+<title>Hypertrophy &amp; Hinge Re-entry Tracker v4.9</title>
 <style>
 :root {
   --bg: #0f1216;
@@ -287,7 +287,7 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
 <body>
 <div class="container">
   <header>
-    <h1>Hypertrophy &amp; Hinge Re-entry Tracker <span class="version">v4.8</span></h1>
+    <h1>Hypertrophy &amp; Hinge Re-entry Tracker <span class="version">v4.9</span></h1>
     <div class="subtitle">Upper/Lower &middot; Antagonist Supersets &middot; Spine-Sparing &middot; Hyper Pro Edition</div>
   </header>
 
@@ -319,7 +319,7 @@ footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line);
     </section>
   </main>
 
-  <footer>Lifting Tracker v4.8 &middot; All data stays on this device &middot; Export backups regularly from History</footer>
+  <footer>Lifting Tracker v4.9 &middot; All data stays on this device &middot; Export backups regularly from History</footer>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -559,7 +559,7 @@ const BUILT_IN_PROGRAMS = {
             log: { type: 'weight', step: 5, defaultWeight: 20 }, tech: ['partials'],
             note: 'Arms hang behind the torso for maximum long-head stretch. <strong>Advanced:</strong> after failure on the final set, 3\u20134 lengthened partials in the bottom half.' },
           { id: 'w1-lateral', block: 'D2', name: 'Bench-Braced DB Lateral Raises', tag: 'Side Delts \u00b7 SS w/ D1', superset: 'D',
-            rx: '3 \u00d7 12\u201315 @ 0\u20131 RIR', sets: 3, rangeLo: 12, rangeHi: 15, defaultRir: 1, dbCapped: true,
+            rx: '4 \u00d7 12\u201315 @ 0\u20131 RIR', sets: 4, rangeLo: 12, rangeHi: 15, defaultRir: 1, dbCapped: true,
             log: { type: 'weight', step: 5, defaultWeight: 15 }, tech: ['triple-drop'],
             note: 'Torso braced against an upright bench to kill lower-back arching. <strong>Advanced:</strong> triple drop set on Set 3.' },
           { id: 'w1-abwheel', block: 'E', name: 'Ab Wheel Rollout (From Knees)', tag: 'Core \u00b7 Anti-Extension',
@@ -598,7 +598,11 @@ const BUILT_IN_PROGRAMS = {
           { id: 'w2-crunch', block: 'E', name: 'Decline Thoracic Crunches (Hyper Pro)', tag: 'Core \u00b7 Shortened Rectus',
             rx: '3 \u00d7 12\u201315 @ 1 RIR', sets: 3, rangeLo: 12, rangeHi: 15, defaultRir: 1,
             log: { type: 'weight', step: 5, defaultWeight: 0 },
-            note: 'Unweighted. Sacrum and lumbar pinned; flex only through the thoracic spine, 1s peak squeeze. Zero hip-flexor pull.' }
+            note: 'Unweighted. Sacrum and lumbar pinned; flex only through the thoracic spine, 1s peak squeeze. Zero hip-flexor pull.' },
+          { id: 'w2-bandlat', block: 'F', name: 'Band Lateral Raises', tag: 'Side Delts \u00b7 Pump Finisher',
+            rx: '3 \u00d7 15\u201320', sets: 3, rangeLo: 15, rangeHi: 20, defaultRir: null,
+            log: { type: 'done', step: 5, defaultWeight: 0 },
+            note: 'Band under both feet, arms at the sides. Light pump work on a lower day: continuous tension, raise to shoulder height, 1s squeeze at the top, zero swinging. Progress by stepping wider or a thicker band \u2014 the DB cap never applies. Just log it done.' }
         ]
       },
       day3: {
@@ -620,15 +624,19 @@ const BUILT_IN_PROGRAMS = {
             rx: '4 \u00d7 10\u201312 @ 1 RIR', sets: 4, rangeLo: 10, rangeHi: 12, defaultRir: 1, dbCapped: true,
             log: { type: 'weight', step: 5, defaultWeight: 25 }, tech: ['rest-pause'],
             note: 'Palms-in neutral grip \u2014 brachialis and elbow resilience. <strong>Advanced:</strong> rest-pause on Set 4.' },
-          { id: 'w3-facepull', block: 'C1', name: 'Band Face Pulls', tag: 'Rear Delts & Cuff \u00b7 SS w/ C2', superset: 'C',
+          { id: 'w3-arnold', block: 'C1', name: 'Seated DB Arnold Press', tag: 'Front & Side Delts \u00b7 SS w/ C2', superset: 'C',
+            rx: '3 \u00d7 10\u201312 @ 0\u20131 RIR', sets: 3, rangeLo: 10, rangeHi: 12, defaultRir: 1, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 20 },
+            note: 'Start palms facing you at the chin \u2014 a deep delt stretch \u2014 then rotate out as you press; the rotation <strong>is</strong> the rep. No bouncing out of the bottom. Lighter than a regular press; that is the point of the longer range.' },
+          { id: 'w3-facepull', block: 'C2', name: 'Band Face Pulls', tag: 'Rear Delts & Cuff \u00b7 SS w/ C1', superset: 'C',
             rx: '3 \u00d7 15\u201320', sets: 3, rangeLo: 15, rangeHi: 20, defaultRir: null,
             log: { type: 'done', step: 5, defaultWeight: 0 },
             note: 'Anchor the band at upper-chest height. Pull to the forehead, elbows high, knuckles rotating back \u2014 1s squeeze. Step further away for more tension as it gets easy. Just log it done (reps optional).' },
-          { id: 'w3-yraise', block: 'C2', name: '30\u00b0 Incline Y-Raises', tag: 'Side Delts & Lower Traps \u00b7 SS w/ C1', superset: 'C',
+          { id: 'w3-leanlat', block: 'D1', name: 'Lean-Away DB Laterals', tag: 'Side Delts \u00b7 SS w/ D2', superset: 'D',
             rx: '3 \u00d7 12\u201315 @ 0\u20131 RIR', sets: 3, rangeLo: 12, rangeHi: 15, defaultRir: 1, dbCapped: true,
-            log: { type: 'weight', step: 5, defaultWeight: 5 },
-            note: 'Chest-down on the 30\u00b0 bench, raise in a Y with thumbs up.' },
-          { id: 'w3-kneetucks', block: 'D', name: 'Hanging Knee Tucks', tag: 'Core \u00b7 Decompression',
+            log: { type: 'weight', step: 5, defaultWeight: 15 }, tech: ['partials'],
+            note: 'Hold the rack or a ring strap and lean away ~15\u00b0 so the delt stays loaded at the very bottom of the rep \u2014 where regular laterals go dead. Raise to shoulder height only, lead with the elbow. <strong>Advanced:</strong> after failure on Set 3, lengthened partials in the bottom half.' },
+          { id: 'w3-kneetucks', block: 'D2', name: 'Hanging Knee Tucks', tag: 'Core \u00b7 Decompression', superset: 'D',
             rx: '3 \u00d7 10\u201312 @ 1 RIR', sets: 3, rangeLo: 10, rangeHi: 12, defaultRir: 1,
             log: { type: 'weight', step: 5, defaultWeight: 0 },
             note: 'Active shoulder hang. Curl the belt buckle to the sternum (posterior pelvic tilt), 1s hold at top, lower without swinging.' }
@@ -664,7 +672,11 @@ const BUILT_IN_PROGRAMS = {
           { id: 'w4-renegade', block: 'F', name: 'Renegade Rows', tag: 'Core \u00b7 Anti-Rotation Finisher',
             rx: '3 \u00d7 8\u201310 / side @ 1\u20132 RIR', sets: 3, rangeLo: 8, rangeHi: 10, defaultRir: 2, dbCapped: true,
             log: { type: 'weight', step: 5, defaultWeight: 30 },
-            note: 'Hex DBs planted shoulder-width, feet set wide. Row one DB to the hip while everything else stays a rigid plank \u2014 zero hip or shoulder rotation, 2s lower. Alternate sides each rep. This replaces the outdoor carries: the anti-rotation brace <strong>is</strong> the rep.' }
+            note: 'Hex DBs planted shoulder-width, feet set wide. Row one DB to the hip while everything else stays a rigid plank \u2014 zero hip or shoulder rotation, 2s lower. Alternate sides each rep. This replaces the outdoor carries: the anti-rotation brace <strong>is</strong> the rep.' },
+          { id: 'w4-rearfly', block: 'G', name: 'Chest-Supported DB Rear-Delt Flyes', tag: 'Rear Delts \u00b7 Hypertrophy',
+            rx: '3 \u00d7 15\u201320 @ 0\u20131 RIR', sets: 3, rangeLo: 15, rangeHi: 20, defaultRir: 1, dbCapped: true,
+            log: { type: 'weight', step: 5, defaultWeight: 10 },
+            note: 'Chest down on the 30\u00b0 bench, lead with the pinkies, 2s squeeze at the top. Face pulls (Day 3) handle cuff health \u2014 these are for size: the rear-delt thickness that makes shoulders read 3-D from behind.' }
         ]
       },
       mobility: {
@@ -1963,7 +1975,7 @@ function renderSettings() {
     `<div style="margin-top:12px">${programListHtml()}</div></div>` +
 
     `<div class="section"><div class="section-title">About</div>` +
-    `<p class="hint" style="margin-top:0">v4.8 \u2014 Winter Block joins the dropdown as the second built-in program: incline barbell bench and cautious Pendlay rows take the primary slots, ring rows and band face pulls replace DB-capped accessories, barbell B-stance RDLs and single-leg calf raises break the 45 lb DB cap, and renegade rows replace the outdoor suitcase carries. v4.7 \u2014 multi-program support: each program keeps its own history, PRs, suggestions, and stall tracking; switching never deletes logs. Everything earlier stands: deload weeks, progress sparklines, PR and stall detection, one-tap progression, session recap, program-as-text export, backup reminders. Program edits live in the BUILT_IN_PROGRAMS registry at the top of index.html; logs reference exercises by stable id so reorders never break history.</p></div>`;
+    `<p class="hint" style="margin-top:0">v4.9 \u2014 shoulder specialization folded into the Winter Block: side-delt frequency now 3\u00d7/week (Day 1 laterals 3\u21924 sets, lean-away laterals and Arnold press added Day 3, band lateral pump finisher Day 2) plus rear-delt flyes Day 4 \u2014 a 6\u20138 week aesthetic push; the default 6-week deload reminder marks a natural end point. v4.8 \u2014 Winter Block: second built-in program (incline barbell bench and cautious Pendlay rows as primaries, DB-cap breakers, renegade rows instead of outdoor carries). v4.7 \u2014 multi-program support: each program keeps its own history, PRs, suggestions, and stall tracking; switching never deletes logs. Everything earlier stands: deload weeks, progress sparklines, PR and stall detection, one-tap progression, session recap, program-as-text export, backup reminders. Program edits live in the BUILT_IN_PROGRAMS registry at the top of index.html; logs reference exercises by stable id so reorders never break history.</p></div>`;
 
   $('#saveSettings').addEventListener('click', () => {
     save(DB.settings, Object.assign(load(DB.settings, {}), {
